@@ -1,0 +1,1672 @@
+<?xml version="1.0"?>
+<fmxmlsnippet type="FMObjectList">
+  <Group groupCollapsed="False" includeInMenu="False" id="1" name="agentic-fm">
+    <Script includeInMenu="False" SiriShortcutVisible="False" runFullAccess="False" id="2" name="Get agentic-fm path">
+      <Step enable="True" id="89" name="# (comment)">
+        <Text>PURPOSE: Set a global variable used by other scripts to key/value pairs used by agentic-fm.</Text>
+      </Step>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "path" ; "" ; JSONString ]
+)]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$config_example</Name>
+      </Step>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="True" id="68" name="If">
+        <Restore state="False"/>
+        <Calculation><![CDATA[IsEmpty ( $$AGENTIC.FM ) or JSONGetElementType ( $$AGENTIC.FM ; "" ) ≠ JSONObject]]></Calculation>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$path</Name>
+      </Step>
+      <Step enable="True" id="181" name="Get Folder Path">
+        <AllowFolderCreation state="False"/>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <DialogTitle>
+          <Calculation><![CDATA["Select the agentic-fm folder"]]></Calculation>
+        </DialogTitle>
+        <DefaultLocation>
+          <Calculation><![CDATA[Get ( DesktopPath )]]></Calculation>
+        </DefaultLocation>
+        <Name>$path</Name>
+      </Step>
+      <Step enable="True" id="69" name="Else">
+        <Restore state="False"/>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[JSONGetElement ( $$AGENTIC.FM ; "path" )]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$path</Name>
+      </Step>
+      <Step enable="True" id="70" name="End If"/>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="True" id="89" name="# (comment)">
+        <Text>Validate path</Text>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[$path & "fmparse.sh"]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$fmparse</Name>
+      </Step>
+      <Step enable="True" id="188" name="Get File Exists">
+        <UniversalPathList>$fmparse</UniversalPathList>
+        <Text/>
+        <Field>$exists</Field>
+      </Step>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="True" id="68" name="If">
+        <Restore state="False"/>
+        <Calculation><![CDATA[not $exists]]></Calculation>
+      </Step>
+      <Step enable="True" id="87" name="Show Custom Dialog">
+        <Title>
+          <Calculation><![CDATA["Invalid folder path"]]></Calculation>
+        </Title>
+        <Message>
+          <Calculation><![CDATA["Please clear the $$AGENTIC.FM global variable and run the script again to select the agentic-fm folder."]]></Calculation>
+        </Message>
+        <Buttons>
+          <Button CommitState="True">
+            <Calculation><![CDATA["OK"]]></Calculation>
+          </Button>
+          <Button CommitState="False"/>
+          <Button CommitState="False"/>
+        </Buttons>
+      </Step>
+      <Step enable="True" id="103" name="Exit Script">
+        <Calculation><![CDATA[False]]></Calculation>
+      </Step>
+      <Step enable="True" id="70" name="End If"/>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[JSONSetElement ( If ( IsEmpty ( $$AGENTIC.FM ) ; "{}" ; $$AGENTIC.FM ) ;
+	[ "path" ; $path ; JSONString ]
+)]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$$AGENTIC.FM</Name>
+      </Step>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="True" id="103" name="Exit Script">
+        <Calculation><![CDATA[True]]></Calculation>
+      </Step>
+    </Script>
+    <Script includeInMenu="False" SiriShortcutVisible="False" runFullAccess="False" id="3" name="Explode XML">
+      <Step enable="True" id="89" name="# (comment)">
+        <Text>PURPOSE: Push out solution XML to be parsed for AI use.</Text>
+      </Step>
+      <Step enable="False" id="61" name="Insert Text">
+        <SelectAll state="False"/>
+        <Text>INTERACTIVE MODE (FM Pro):&#xD;  Run with no parameter. Saves XML to desktop, POSTs to localhost:8765/explode.&#xD;  Requires companion server running and $$AGENTIC.FM configured.&#xD;&#xD;SERVER MODE (OData via AGFMScriptBridge):&#xD;  Pass JSON parameter with keys:&#xD;    repo_path     &#x2014; absolute POSIX path to the agentic-fm project root on the companion server host&#xD;    export_path   &#x2014; absolute POSIX path where FMS will write the XML export (must be host-accessible)&#xD;    companion_url &#x2014; base URL of the companion server (e.g. http://host.docker.internal:8765)&#xD;    solution_name &#x2014; (optional) override solution name; defaults to Get(FileName)&#xD;&#xD;  NOTE: export_path must be a path FMS can write to AND the companion server host can read.&#xD;  On a Linux FMS container with a host-mounted Data dir, use that mount path.&#xD;  The FM path is constructed as "filelinux:" &amp; export_path &#x2014; adjust prefix for other OS.&#xD;&#xD;RETURNS (server mode): companion server response JSON { success, exit_code, stdout, stderr }</Text>
+        <Field>$README</Field>
+      </Step>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="False" id="89" name="# (comment)">
+        <Text>MARK: Server mode</Text>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[Get ( ScriptParameter )]]></Calculation>
+        </Value>
+        <Name>$input</Name>
+      </Step>
+      <Step enable="True" id="68" name="If">
+        <Restore state="False"/>
+        <Calculation><![CDATA[JSONGetElementType ( $input ; "repo_path" ) = JSONString]]></Calculation>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[JSONGetElement ( $input ; "repo_path" )]]></Calculation>
+        </Value>
+        <Name>$repoPath</Name>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[JSONGetElement ( $input ; "export_path" )]]></Calculation>
+        </Value>
+        <Name>$exportPath</Name>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[JSONGetElement ( $input ; "companion_url" )]]></Calculation>
+        </Value>
+        <Name>$companionUrl</Name>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[Let (
+	~override = JSONGetElement ( $input ; "solution_name" ) ;
+	If ( IsEmpty ( ~override ) ; Get ( FileName ) ; ~override )
+)]]></Calculation>
+        </Value>
+        <Name>$solutionName</Name>
+      </Step>
+      <Step enable="True" id="89" name="# (comment)">
+        <Text>Build FM path: filelinux: prefix for FMS on Linux. Adjust for other OS.</Text>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA["filelinux:" & $exportPath]]></Calculation>
+        </Value>
+        <Name>$xmlFmPath</Name>
+      </Step>
+      <Step enable="True" id="3" name="Save a Copy as XML">
+        <Option state="False"/>
+        <UniversalPathList>$xmlFmPath</UniversalPathList>
+        <Calculation><![CDATA[Get ( WindowName )]]></Calculation>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[Get ( LastError )]]></Calculation>
+        </Value>
+        <Name>$saveError</Name>
+      </Step>
+      <Step enable="True" id="68" name="If">
+        <Restore state="False"/>
+        <Calculation><![CDATA[$saveError ≠ 0]]></Calculation>
+      </Step>
+      <Step enable="True" id="103" name="Exit Script">
+        <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "success" ; False ; JSONBoolean ] ;
+	[ "error" ; "Save as XML failed (error " & $saveError & ")" ; JSONString ]
+)]]></Calculation>
+      </Step>
+      <Step enable="True" id="70" name="End If"/>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "solution_name" ; $solutionName ; JSONString ] ;
+	[ "export_file_path" ; $exportPath ; JSONString ] ;
+	[ "repo_path" ; $repoPath ; JSONString ]
+)]]></Calculation>
+        </Value>
+        <Name>$payload</Name>
+      </Step>
+      <Step enable="True" id="160" name="Insert from URL">
+        <NoInteract state="True"/>
+        <DontEncodeURL state="False"/>
+        <SelectAll state="True"/>
+        <VerifySSLCertificates state="False"/>
+        <CURLOptions>
+          <Calculation><![CDATA["-X POST -H \"Content-Type: application/json\" -d " & Quote ( $payload )]]></Calculation>
+        </CURLOptions>
+        <Calculation><![CDATA[$companionUrl & "/explode"]]></Calculation>
+        <Text/>
+        <Field>$response</Field>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[Get ( LastError )]]></Calculation>
+        </Value>
+        <Name>$httpError</Name>
+      </Step>
+      <Step enable="True" id="68" name="If">
+        <Restore state="False"/>
+        <Calculation><![CDATA[$httpError ≠ 0]]></Calculation>
+      </Step>
+      <Step enable="True" id="103" name="Exit Script">
+        <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "success" ; False ; JSONBoolean ] ;
+	[ "error" ; "Companion server unreachable (error " & $httpError & ")" ; JSONString ]
+)]]></Calculation>
+      </Step>
+      <Step enable="True" id="70" name="End If"/>
+      <Step enable="True" id="103" name="Exit Script">
+        <Calculation><![CDATA[$response]]></Calculation>
+      </Step>
+      <Step enable="True" id="70" name="End If"/>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="False" id="89" name="# (comment)">
+        <Text>MARK: Interactive mode</Text>
+      </Step>
+      <Step enable="True" id="89" name="# (comment)">
+        <Text>DEPENDENCY: The companion server must be running (agent/scripts/companion_server.py)</Text>
+      </Step>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="True" id="1" name="Perform Script">
+        <Script id="2" name="Get agentic-fm path"/>
+      </Step>
+      <Step enable="True" id="68" name="If">
+        <Restore state="False"/>
+        <Calculation><![CDATA[not Get ( ScriptResult )]]></Calculation>
+      </Step>
+      <Step enable="True" id="87" name="Show Custom Dialog">
+        <Title>
+          <Calculation><![CDATA["Bad install"]]></Calculation>
+        </Title>
+        <Message>
+          <Calculation><![CDATA["The agentic-fm install was not found. Please check the $$AGENTIC.FM global variable"]]></Calculation>
+        </Message>
+        <Buttons>
+          <Button CommitState="True">
+            <Calculation><![CDATA["OK"]]></Calculation>
+          </Button>
+          <Button CommitState="False"/>
+          <Button CommitState="False"/>
+        </Buttons>
+      </Step>
+      <Step enable="True" id="103" name="Exit Script"/>
+      <Step enable="True" id="70" name="End If"/>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[Get ( DesktopPath ) & Get ( FileName ) & ".xml"]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$output</Name>
+      </Step>
+      <Step enable="True" id="3" name="Save a Copy as XML">
+        <Option state="False"/>
+        <UniversalPathList>$output</UniversalPathList>
+        <Calculation><![CDATA[Get ( WindowName )]]></Calculation>
+      </Step>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "solution_name" ; Get ( FileName ) ; JSONString ] ;
+	[ "export_file_path" ; ConvertFromFileMakerPath ( $output ; 1 ) ; JSONString ] ;
+	[ "repo_path" ; ConvertFromFileMakerPath ( JSONGetElement ( $$AGENTIC.FM ; "path" ) ; 1 ) ; JSONString ] ;
+	[ "exploder_bin_path" ; "~/bin/fm-xml-export-exploder" ; JSONString ]
+)]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$payload</Name>
+      </Step>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="True" id="160" name="Insert from URL">
+        <NoInteract state="True"/>
+        <DontEncodeURL state="False"/>
+        <SelectAll state="True"/>
+        <VerifySSLCertificates state="False"/>
+        <CURLOptions>
+          <Calculation><![CDATA["-X POST -H \"Content-Type: application/json\" -d " & Quote ( $payload )]]></Calculation>
+        </CURLOptions>
+        <Calculation><![CDATA["http://localhost:8765/explode"]]></Calculation>
+        <Text/>
+        <Field>$response</Field>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[Get ( LastError )]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$httpError</Name>
+      </Step>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="True" id="68" name="If">
+        <Restore state="False"/>
+        <Calculation><![CDATA[$httpError ≠ 0]]></Calculation>
+      </Step>
+      <Step enable="True" id="87" name="Show Custom Dialog">
+        <Title>
+          <Calculation><![CDATA["Companion server not running"]]></Calculation>
+        </Title>
+        <Message>
+          <Calculation><![CDATA["Start the companion server first:¶¶python3 agent/scripts/companion_server.py¶¶Then run Explode XML again."]]></Calculation>
+        </Message>
+        <Buttons>
+          <Button CommitState="True">
+            <Calculation><![CDATA["OK"]]></Calculation>
+          </Button>
+          <Button CommitState="False"/>
+          <Button CommitState="False"/>
+        </Buttons>
+      </Step>
+      <Step enable="True" id="103" name="Exit Script"/>
+      <Step enable="True" id="70" name="End If"/>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[JSONGetElement ( $response ; "success" )]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$success</Name>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[JSONGetElement ( $response ; "stdout" )]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$stdout</Name>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[JSONGetElement ( $response ; "stderr" )]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$stderr</Name>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[JSONGetElement ( $response ; "exit_code" )]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$exitCode</Name>
+      </Step>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="True" id="68" name="If">
+        <Restore state="False"/>
+        <Calculation><![CDATA[not $success or $exitCode ≠ 0]]></Calculation>
+      </Step>
+      <Step enable="True" id="87" name="Show Custom Dialog">
+        <Title>
+          <Calculation><![CDATA["Error"]]></Calculation>
+        </Title>
+        <Message>
+          <Calculation><![CDATA[$stderr & If ( not IsEmpty ( $stdout ) ; ¶ & $stdout ; "" )]]></Calculation>
+        </Message>
+        <Buttons>
+          <Button CommitState="True">
+            <Calculation><![CDATA["OK"]]></Calculation>
+          </Button>
+          <Button CommitState="False"/>
+          <Button CommitState="False"/>
+        </Buttons>
+      </Step>
+      <Step enable="True" id="69" name="Else">
+        <Restore state="False"/>
+      </Step>
+      <Step enable="True" id="87" name="Show Custom Dialog">
+        <Title>
+          <Calculation><![CDATA["Finished"]]></Calculation>
+        </Title>
+        <Message>
+          <Calculation><![CDATA["The XML has been placed into agentic-fm's xml_parsed folder." & If ( not IsEmpty ( $stdout ) ; "¶¶" & $stdout ; "" )]]></Calculation>
+        </Message>
+        <Buttons>
+          <Button CommitState="True">
+            <Calculation><![CDATA["OK"]]></Calculation>
+          </Button>
+          <Button CommitState="False"/>
+          <Button CommitState="False"/>
+        </Buttons>
+      </Step>
+      <Step enable="True" id="70" name="End If"/>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="True" id="103" name="Exit Script"/>
+      <Step enable="True" id="89" name="# (comment)"/>
+    </Script>
+    <Script includeInMenu="False" SiriShortcutVisible="False" runFullAccess="False" id="4" name="Push Context">
+      <Step enable="True" id="89" name="# (comment)">
+        <Text>PURPOSE: Push the current layout context to agentic-fm.</Text>
+      </Step>
+      <Step enable="False" id="61" name="Insert Text">
+        <SelectAll state="False"/>
+        <Text>INTERACTIVE MODE (FM Pro):&#xD;  Run with no parameter. Prompts for task description, writes CONTEXT.json directly via file steps.&#xD;&#xD;SERVER MODE (OData via AGFMScriptBridge):&#xD;  Pass JSON parameter with keys:&#xD;    task          &#x2014; task description string&#xD;    repo_path     &#x2014; absolute POSIX path to the agentic-fm project root on the companion server host&#xD;    companion_url &#x2014; base URL of the companion server (e.g. http://host.docker.internal:8765)&#xD;    layout        &#x2014; (optional) layout name to navigate to before generating context&#xD;&#xD;  CONTEXT.json is written by the companion server at {repo_path}/agent/CONTEXT.json.&#xD;&#xD;RETURNS (server mode): JSON { success, path } or { success, error }</Text>
+        <Field>$README</Field>
+      </Step>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="False" id="89" name="# (comment)">
+        <Text>MARK: Server mode</Text>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[Get ( ScriptParameter )]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$input</Name>
+      </Step>
+      <Step enable="True" id="68" name="If">
+        <Restore state="False"/>
+        <Calculation><![CDATA[JSONGetElementType ( $input ; "task" ) = JSONString]]></Calculation>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[JSONGetElement ( $input ; "task" )]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$task</Name>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[JSONGetElement ( $input ; "companion_url" )]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$companionUrl</Name>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[JSONGetElement ( $input ; "repo_path" )]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$repoPath</Name>
+      </Step>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="True" id="89" name="# (comment)">
+        <Text>Navigate to the requested layout before generating context (keeps both operations in the same FM session)</Text>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[JSONGetElement ( $input ; "layout" )]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$layout</Name>
+      </Step>
+      <Step enable="True" id="68" name="If">
+        <Restore state="False"/>
+        <Calculation><![CDATA[not IsEmpty ( $layout )]]></Calculation>
+      </Step>
+      <Step enable="True" id="1" name="Perform Script">
+        <Script id="14" name="AGFMGoToLayout"/>
+      </Step>
+      <Step enable="True" id="70" name="End If"/>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[Context ( $task )]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$context</Name>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "repo_path" ; $repoPath ; JSONString ] ;
+	[ "context" ; $context ; JSONString ]
+)]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$payload</Name>
+      </Step>
+      <Step enable="True" id="160" name="Insert from URL">
+        <NoInteract state="True"/>
+        <DontEncodeURL state="False"/>
+        <SelectAll state="True"/>
+        <VerifySSLCertificates state="False"/>
+        <CURLOptions>
+          <Calculation><![CDATA["-X POST -H \"Content-Type: application/json\" -d " & Quote ( $payload )]]></Calculation>
+        </CURLOptions>
+        <Calculation><![CDATA[$companionUrl & "/context"]]></Calculation>
+        <Text/>
+        <Field>$response</Field>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[Get ( LastError )]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$httpError</Name>
+      </Step>
+      <Step enable="True" id="68" name="If">
+        <Restore state="False"/>
+        <Calculation><![CDATA[$httpError ≠ 0]]></Calculation>
+      </Step>
+      <Step enable="True" id="103" name="Exit Script">
+        <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "success" ; False ; JSONBoolean ] ;
+	[ "error" ; "Companion server unreachable (error " & $httpError & ")" ; JSONString ]
+)]]></Calculation>
+      </Step>
+      <Step enable="True" id="70" name="End If"/>
+      <Step enable="True" id="103" name="Exit Script">
+        <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "success" ; JSONGetElement ( $response ; "success" ) ; JSONBoolean ] ;
+	[ "path" ; JSONGetElement ( $response ; "path" ) ; JSONString ]
+)]]></Calculation>
+      </Step>
+      <Step enable="True" id="70" name="End If"/>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="False" id="89" name="# (comment)">
+        <Text>MARK: Interactive mode</Text>
+      </Step>
+      <Step enable="True" id="89" name="# (comment)">
+        <Text>Check for a valid install.</Text>
+      </Step>
+      <Step enable="True" id="1" name="Perform Script">
+        <Script id="2" name="Get agentic-fm path"/>
+      </Step>
+      <Step enable="True" id="68" name="If">
+        <Restore state="False"/>
+        <Calculation><![CDATA[not Get ( ScriptResult )]]></Calculation>
+      </Step>
+      <Step enable="True" id="87" name="Show Custom Dialog">
+        <Title>
+          <Calculation><![CDATA["Bad install"]]></Calculation>
+        </Title>
+        <Message>
+          <Calculation><![CDATA["The agentic-fm install was not found. Please check the $$AGENTIC.FM global variable"]]></Calculation>
+        </Message>
+        <Buttons>
+          <Button CommitState="True">
+            <Calculation><![CDATA["OK"]]></Calculation>
+          </Button>
+          <Button CommitState="False"/>
+          <Button CommitState="False"/>
+        </Buttons>
+      </Step>
+      <Step enable="True" id="103" name="Exit Script"/>
+      <Step enable="True" id="70" name="End If"/>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA["Be as descriptive as possible."]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$task</Name>
+      </Step>
+      <Step enable="True" id="87" name="Show Custom Dialog">
+        <Title>
+          <Calculation><![CDATA["Task description"]]></Calculation>
+        </Title>
+        <Message>
+          <Calculation><![CDATA["Please describe the task you're trying to accomplish with the script."]]></Calculation>
+        </Message>
+        <Buttons>
+          <Button CommitState="True">
+            <Calculation><![CDATA["OK"]]></Calculation>
+          </Button>
+          <Button CommitState="False">
+            <Calculation><![CDATA["Cancel"]]></Calculation>
+          </Button>
+          <Button CommitState="False"/>
+        </Buttons>
+        <InputFields>
+          <InputField UsePasswordCharacter="False">
+            <Field>$task</Field>
+            <Label>
+              <Calculation><![CDATA["Task: "]]></Calculation>
+            </Label>
+          </InputField>
+          <InputField UsePasswordCharacter="False">
+            <Field table="" id="0" name=""/>
+          </InputField>
+          <InputField UsePasswordCharacter="False">
+            <Field table="" id="0" name=""/>
+          </InputField>
+        </InputFields>
+      </Step>
+      <Step enable="True" id="68" name="If">
+        <Restore state="False"/>
+        <Calculation><![CDATA[Get ( LastMessageChoice ) = 2]]></Calculation>
+      </Step>
+      <Step enable="True" id="103" name="Exit Script"/>
+      <Step enable="True" id="70" name="End If"/>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[Context ( $task )]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$context</Name>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[JSONGetElement ( $$AGENTIC.FM ; "path" ) & "agent/context/snapshot.xml"]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$snapshotPath</Name>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[JSONSetElement ( $context ;
+	[ "snapshot_path" ; "agent/context/snapshot.xml" ; JSONString ] ;
+	[ "snapshot_timestamp" ; GetAsText ( Get ( CurrentTimestamp ) ) ; JSONString ]
+)]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$context</Name>
+      </Step>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA["CONTEXT.json"]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$contextFile</Name>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[JSONGetElement ( $$AGENTIC.FM ; "path" ) & "agent/" & $contextFile]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$target</Name>
+      </Step>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="True" id="188" name="Get File Exists">
+        <UniversalPathList>$target</UniversalPathList>
+        <Text/>
+        <Field>$exists</Field>
+      </Step>
+      <Step enable="True" id="68" name="If">
+        <Restore state="False"/>
+        <Calculation><![CDATA[$exists]]></Calculation>
+      </Step>
+      <Step enable="True" id="197" name="Delete File">
+        <UniversalPathList>$target</UniversalPathList>
+      </Step>
+      <Step enable="True" id="70" name="End If"/>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="True" id="190" name="Create Data File">
+        <CreateDirectories state="False"/>
+        <UniversalPathList>$target</UniversalPathList>
+      </Step>
+      <Step enable="True" id="141" name="Set Variable">
+        <Value>
+          <Calculation><![CDATA[Get ( LastError )]]></Calculation>
+        </Value>
+        <Repetition>
+          <Calculation><![CDATA[1]]></Calculation>
+        </Repetition>
+        <Name>$error</Name>
+      </Step>
+      <Step enable="True" id="68" name="If">
+        <Restore state="False"/>
+        <Calculation><![CDATA[not $error]]></Calculation>
+      </Step>
+      <Step enable="True" id="191" name="Open Data File">
+        <UniversalPathList>$target</UniversalPathList>
+        <Text/>
+        <Field>$fileID</Field>
+      </Step>
+      <Step enable="True" id="192" name="Write to Data File">
+        <AppendLineFeed state="True"/>
+        <DataSourceType value="2"/>
+        <Calculation><![CDATA[$fileID]]></Calculation>
+        <Text/>
+        <Field>$context</Field>
+      </Step>
+      <Step enable="True" id="196" name="Close Data File">
+        <Calculation><![CDATA[$fileID]]></Calculation>
+      </Step>
+      <Step enable="True" id="89" name="# (comment)">
+        <Text>Save snapshot for agent data context</Text>
+      </Step>
+      <Step enable="True" id="152" name="Save Records as Snapshot Link">
+        <CreateDirectories state="True"/>
+        <CreateEmail state="False"/>
+        <SaveType value="BrowsedRecords"/>
+        <UniversalPathList>$snapshotPath</UniversalPathList>
+      </Step>
+      <Step enable="True" id="87" name="Show Custom Dialog">
+        <Title>
+          <Calculation><![CDATA["Context written"]]></Calculation>
+        </Title>
+        <Message>
+          <Calculation><![CDATA["You may now use AI to modify or create your script."]]></Calculation>
+        </Message>
+        <Buttons>
+          <Button CommitState="True">
+            <Calculation><![CDATA["OK"]]></Calculation>
+          </Button>
+          <Button CommitState="False"/>
+          <Button CommitState="False"/>
+        </Buttons>
+      </Step>
+      <Step enable="True" id="70" name="End If"/>
+      <Step enable="True" id="89" name="# (comment)"/>
+      <Step enable="True" id="103" name="Exit Script"/>
+      <Step enable="True" id="89" name="# (comment)"/>
+    </Script>
+    <Group groupCollapsed="False" includeInMenu="False" id="13" name="OData">
+      <Script includeInMenu="False" SiriShortcutVisible="False" runFullAccess="False" id="14" name="AGFMGoToLayout">
+        <Step enable="True" id="89" name="# (comment)">
+          <Text>PURPOSE: Navigate to a layout by name. For use via OData/AGFMBridge.</Text>
+        </Step>
+        <Step enable="False" id="61" name="Insert Text">
+          <SelectAll state="False"/>
+          <Text>PARAMETER: JSON object with key:&#xD;  layout &#x2014; exact name of the layout to navigate to&#xD;&#xD;RETURNS: JSON { success, layout, tableOccurrence } on success&#xD;         JSON { success, error } on failure&#xD;&#xD;EXAMPLE call via AGFMBridge:&#xD;  { "script": "AGFMGoToLayout", "parameter": "{\"layout\": \"Invoices\"}" }</Text>
+          <Field>$README</Field>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[Get ( ScriptParameter )]]></Calculation>
+          </Value>
+          <Name>$input</Name>
+        </Step>
+        <Step enable="True" id="68" name="If">
+          <Restore state="False"/>
+          <Calculation><![CDATA[not JSONGetElementType ( $input ; "layout" )]]></Calculation>
+        </Step>
+        <Step enable="True" id="103" name="Exit Script">
+          <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "success" ; False ; JSONBoolean ] ;
+	[ "error" ; "Missing required key: layout" ; JSONString ]
+)]]></Calculation>
+        </Step>
+        <Step enable="True" id="70" name="End If"/>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[JSONGetElement ( $input ; "layout" )]]></Calculation>
+          </Value>
+          <Name>$layout</Name>
+        </Step>
+        <Step enable="True" id="6" name="Go to Layout">
+          <LayoutDestination value="LayoutNameByCalc"/>
+          <Calculation><![CDATA[$layout]]></Calculation>
+          <Layout id="0" name="">
+            <Calculation><![CDATA[$layout]]></Calculation>
+          </Layout>
+        </Step>
+        <Step enable="True" id="103" name="Exit Script">
+          <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "success" ; True ; JSONBoolean ] ;
+	[ "layout" ; Get ( LayoutName ) ; JSONString ] ;
+	[ "tableOccurrence" ; Get ( LayoutTableName ) ; JSONString ]
+)]]></Calculation>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+      </Script>
+      <Script includeInMenu="False" SiriShortcutVisible="False" runFullAccess="False" id="15" name="AGFMScriptBridge">
+        <Step enable="True" id="89" name="# (comment)">
+          <Text>PURPOSE: OData bridge &#x2014; accepts JSON { script, parameter } and performs the named script</Text>
+        </Step>
+        <Step enable="False" id="61" name="Insert Text">
+          <SelectAll state="False"/>
+          <Text>PARAMETER: JSON object with keys:&#xD;  script    &#x2014; name of the script to run&#xD;  parameter &#x2014; value to pass as script parameter (optional)&#xD;&#xD;RETURNS: JSON { success, script, result } on success&#xD;         JSON { success, error } on failure&#xD;&#xD;CALLED VIA: OData POST /fmi/odata/v4/{db}/Script.AGFMScriptBridge&#xD;  body: { "scriptParameterValue": "{\"script\":\"Push Context\",\"parameter\":\"...\"}" }</Text>
+          <Field>$README</Field>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="False" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "script" ; "Push Context" ; JSONString ] ;
+	[ "parameter" ; "build invoice scripts" ; JSONString ]
+)]]></Calculation>
+          </Value>
+          <Name>$example_call</Name>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="False" id="89" name="# (comment)">
+          <Text>MARK:Input</Text>
+        </Step>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[Get ( ScriptParameter )]]></Calculation>
+          </Value>
+          <Name>$input</Name>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="68" name="If">
+          <Restore state="False"/>
+          <Calculation><![CDATA[JSONGetElementType ( $input ; "" ) ≠ JSONObject]]></Calculation>
+        </Step>
+        <Step enable="True" id="103" name="Exit Script">
+          <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "success" ; False ; JSONBoolean ] ;
+	[ "error" ; "Invalid parameter: expected JSON object" ; JSONString ]
+)]]></Calculation>
+        </Step>
+        <Step enable="True" id="70" name="End If"/>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="False" id="89" name="# (comment)">
+          <Text>MARK:Resolve</Text>
+        </Step>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[JSONGetElement ( $input ; "script" )]]></Calculation>
+          </Value>
+          <Name>$script</Name>
+        </Step>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[JSONGetElement ( $input ; "parameter" )]]></Calculation>
+          </Value>
+          <Name>$parameter</Name>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="68" name="If">
+          <Restore state="False"/>
+          <Calculation><![CDATA[not Position ( ¶ & ScriptNames ( "" ) & ¶ ; ¶ & $script & ¶ ; 1 ; 1 )]]></Calculation>
+        </Step>
+        <Step enable="True" id="103" name="Exit Script">
+          <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "success" ; False ; JSONBoolean ] ;
+	[ "error" ; "Script not found: " & $script ; JSONString ]
+)]]></Calculation>
+        </Step>
+        <Step enable="True" id="70" name="End If"/>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="False" id="89" name="# (comment)">
+          <Text>MARK:Execute</Text>
+        </Step>
+        <Step enable="True" id="1" name="Perform Script">
+          <Calculated>
+            <Calculation><![CDATA[$script]]></Calculation>
+          </Calculated>
+          <Calculation><![CDATA[$parameter]]></Calculation>
+        </Step>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[Get ( ScriptResult )]]></Calculation>
+          </Value>
+          <Name>$result</Name>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="103" name="Exit Script">
+          <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "success" ; True ; JSONBoolean ] ;
+	[ "script" ; $script ; JSONString ] ;
+	[ "result" ; $result ; JSONString ]
+)]]></Calculation>
+        </Step>
+      </Script>
+      <Script includeInMenu="False" SiriShortcutVisible="False" runFullAccess="False" id="16" name="AGFMEvaluation">
+        <Step enable="True" id="89" name="# (comment)">
+          <Text>PURPOSE: Evaluate a FileMaker calculation expression server-side and return the result.</Text>
+        </Step>
+        <Step enable="False" id="61" name="Insert Text">
+          <SelectAll state="False"/>
+          <Text>CALLED BY: agent via OData &#x2192; AGFMScriptBridge&#xD;&#xD;PARAMETER: JSON object&#xD;  expression &#x2014; the FM calculation string to evaluate (required)&#xD;  layout     &#x2014; layout name to navigate to before evaluating (optional; recommended for field-reference calcs)&#xD;&#xD;RETURNS:&#xD;  { success: true,  error_code: 0,    result: "...", expression: "...", layout: "..." }&#xD;  { success: false, error_code: &lt;N&gt;, result: "",    expression: "...", layout: "..." }&#xD;&#xD;SIDE EFFECT: saves snapshot-eval.xml to Get(DocumentsPath) for agent context verification.&#xD;  Agent reads layout field in snapshot and confirms it matches agent/CONTEXT.json current_layout.name.&#xD;&#xD;EXAMPLE call via AGFMScriptBridge:&#xD;  { "script": "AGFMEvaluation", "parameter": "{\"expression\": \"Sum ( LineItems::ExtendedPrice )\", \"layout\": \"Invoices Details\"}" }</Text>
+          <Field>$README</Field>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="89" name="# (comment)">
+          <Text>Parse parameters</Text>
+        </Step>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[Get ( ScriptParameter )]]></Calculation>
+          </Value>
+          <Repetition>
+            <Calculation><![CDATA[1]]></Calculation>
+          </Repetition>
+          <Name>$input</Name>
+        </Step>
+        <Step enable="True" id="68" name="If">
+          <Restore state="False"/>
+          <Calculation><![CDATA[JSONGetElementType ( $input ; "" ) ≠ JSONObject]]></Calculation>
+        </Step>
+        <Step enable="True" id="103" name="Exit Script">
+          <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "success" ; False ; JSONBoolean ] ;
+	[ "error" ; "Invalid parameter: expected JSON object" ; JSONString ]
+)]]></Calculation>
+        </Step>
+        <Step enable="True" id="70" name="End If"/>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[JSONGetElement ( $input ; "expression" )]]></Calculation>
+          </Value>
+          <Repetition>
+            <Calculation><![CDATA[1]]></Calculation>
+          </Repetition>
+          <Name>$expression</Name>
+        </Step>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[JSONGetElement ( $input ; "layout" )]]></Calculation>
+          </Value>
+          <Repetition>
+            <Calculation><![CDATA[1]]></Calculation>
+          </Repetition>
+          <Name>$layout</Name>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="68" name="If">
+          <Restore state="False"/>
+          <Calculation><![CDATA[IsEmpty ( $expression )]]></Calculation>
+        </Step>
+        <Step enable="True" id="103" name="Exit Script">
+          <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "success" ; False ; JSONBoolean ] ;
+	[ "error" ; "Missing required key: expression" ; JSONString ]
+)]]></Calculation>
+        </Step>
+        <Step enable="True" id="70" name="End If"/>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="89" name="# (comment)">
+          <Text>Navigate to layout if provided</Text>
+        </Step>
+        <Step enable="True" id="68" name="If">
+          <Restore state="False"/>
+          <Calculation><![CDATA[not IsEmpty ( $layout )]]></Calculation>
+        </Step>
+        <Step enable="True" id="6" name="Go to Layout">
+          <LayoutDestination value="LayoutNameByCalc"/>
+          <Calculation><![CDATA[$layout]]></Calculation>
+          <Layout id="0" name="">
+            <Calculation><![CDATA[$layout]]></Calculation>
+          </Layout>
+        </Step>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[Get ( LastError )]]></Calculation>
+          </Value>
+          <Repetition>
+            <Calculation><![CDATA[1]]></Calculation>
+          </Repetition>
+          <Name>$gotoError</Name>
+        </Step>
+        <Step enable="True" id="68" name="If">
+          <Restore state="False"/>
+          <Calculation><![CDATA[$gotoError ≠ 0]]></Calculation>
+        </Step>
+        <Step enable="True" id="103" name="Exit Script">
+          <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "success" ; False ; JSONBoolean ] ;
+	[ "error_code" ; $gotoError ; JSONNumber ] ;
+	[ "error" ; "Go to Layout failed — layout not found: " & $layout ; JSONString ] ;
+	[ "expression" ; $expression ; JSONString ]
+)]]></Calculation>
+        </Step>
+        <Step enable="True" id="70" name="End If"/>
+        <Step enable="True" id="70" name="End If"/>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="89" name="# (comment)">
+          <Text>Evaluate &#x2014; EvaluationError returns 0 if valid, FM error code otherwise</Text>
+        </Step>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[EvaluationError ( $expression )]]></Calculation>
+          </Value>
+          <Repetition>
+            <Calculation><![CDATA[1]]></Calculation>
+          </Repetition>
+          <Name>$errorCode</Name>
+        </Step>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[If ( $errorCode = 0 ; Evaluate ( $expression ) ; "" )]]></Calculation>
+          </Value>
+          <Repetition>
+            <Calculation><![CDATA[1]]></Calculation>
+          </Repetition>
+          <Name>$result</Name>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="89" name="# (comment)">
+          <Text>Save verification snapshot for agent context check</Text>
+        </Step>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[Get ( DocumentsPath ) & "snapshot-eval.xml"]]></Calculation>
+          </Value>
+          <Repetition>
+            <Calculation><![CDATA[1]]></Calculation>
+          </Repetition>
+          <Name>$snapshotPath</Name>
+        </Step>
+        <Step enable="True" id="152" name="Save Records as Snapshot Link">
+          <CreateDirectories state="False"/>
+          <CreateEmail state="False"/>
+          <SaveType value="BrowsedRecords"/>
+          <UniversalPathList>$snapshotPath</UniversalPathList>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="103" name="Exit Script">
+          <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "success" ; $errorCode = 0 ; JSONBoolean ] ;
+	[ "error_code" ; $errorCode ; JSONNumber ] ;
+	[ "result" ; $result ; JSONString ] ;
+	[ "expression" ; $expression ; JSONString ] ;
+	[ "layout" ; Get ( LayoutName ) ; JSONString ]
+)]]></Calculation>
+        </Step>
+      </Script>
+    </Group>
+    <Group groupCollapsed="False" includeInMenu="False" id="11" name="Extras">
+      <Script includeInMenu="False" SiriShortcutVisible="False" runFullAccess="False" id="9" name="Agentic-fm Webviewer">
+        <Step enable="True" id="89" name="# (comment)">
+          <Text>PURPOSE: Start or stop the agentic-fm webviewer from within FileMaker.</Text>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="89" name="# (comment)">
+          <Text>DEPENDENCY: The companion server must be running (agent/scripts/companion_server.py)</Text>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA["http://localhost:8765"]]></Calculation>
+          </Value>
+          <Repetition>
+            <Calculation><![CDATA[1]]></Calculation>
+          </Repetition>
+          <Name>$server</Name>
+        </Step>
+        <Step enable="True" id="61" name="Insert Text">
+          <SelectAll state="True"/>
+          <Text>&lt;!DOCTYPE html&gt;&lt;html lang="en"&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;&lt;style&gt;*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;width:100%}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,sans-serif;background:#0f0f0f;color:#e4e4e7;display:flex;align-items:center;justify-content:center;user-select:none}.card{text-align:center;padding:2rem;max-width:560px;width:100%}.icon{width:52px;height:52px;border-radius:50%;background:#1f1f1f;border:1px solid #2a2a2a;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;font-size:1.4rem}h1{font-size:1rem;font-weight:600;color:#f4f4f5;letter-spacing:-.01em;margin-bottom:.4rem}p{font-size:.8125rem;color:#71717a;line-height:1.65;margin-bottom:1.25rem}pre{background:#161616;border:1px solid #262626;border-radius:7px;padding:.65rem .9rem;font-family:ui-monospace,"SF Mono","Cascadia Code",monospace;font-size:.75rem;color:#a1a1aa;text-align:left;overflow:auto}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class="card"&gt;&lt;div class="icon"&gt;&#x26A1;&lt;/div&gt;&lt;h1&gt;Companion server offline&lt;/h1&gt;&lt;p&gt;Start the server, then run the script 'Agentic-fm webviewer' to launch agentic-fm.&lt;/p&gt;&lt;pre&gt;python3 agent/scripts/companion_server.py&lt;/pre&gt;&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;</Text>
+          <Field>$html</Field>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="1" name="Perform Script">
+          <Script id="2" name="Get agentic-fm path"/>
+        </Step>
+        <Step enable="True" id="68" name="If">
+          <Restore state="False"/>
+          <Calculation><![CDATA[not Get ( ScriptResult )]]></Calculation>
+        </Step>
+        <Step enable="True" id="87" name="Show Custom Dialog">
+          <Title>
+            <Calculation><![CDATA["Bad install"]]></Calculation>
+          </Title>
+          <Message>
+            <Calculation><![CDATA["The agentic-fm install was not found. Please check the $$AGENTIC.FM global variable"]]></Calculation>
+          </Message>
+          <Buttons>
+            <Button CommitState="True">
+              <Calculation><![CDATA["OK"]]></Calculation>
+            </Button>
+            <Button CommitState="False"/>
+            <Button CommitState="False"/>
+          </Buttons>
+        </Step>
+        <Step enable="True" id="103" name="Exit Script"/>
+        <Step enable="True" id="70" name="End If"/>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="89" name="# (comment)">
+          <Text>Check webviewer status.</Text>
+        </Step>
+        <Step enable="True" id="160" name="Insert from URL">
+          <NoInteract state="True"/>
+          <DontEncodeURL state="False"/>
+          <SelectAll state="True"/>
+          <VerifySSLCertificates state="False"/>
+          <Calculation><![CDATA[$server & "/webviewer/status"]]></Calculation>
+          <Text/>
+          <Field>$response</Field>
+        </Step>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[Get ( LastError )]]></Calculation>
+          </Value>
+          <Repetition>
+            <Calculation><![CDATA[1]]></Calculation>
+          </Repetition>
+          <Name>$httpError</Name>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="68" name="If">
+          <Restore state="False"/>
+          <Calculation><![CDATA[$httpError ≠ 0]]></Calculation>
+        </Step>
+        <Step enable="True" id="87" name="Show Custom Dialog">
+          <Title>
+            <Calculation><![CDATA["Companion server not running"]]></Calculation>
+          </Title>
+          <Message>
+            <Calculation><![CDATA["Start the companion server first:¶¶python3 agent/scripts/companion_server.py¶¶Then run Start agentic-fm again."]]></Calculation>
+          </Message>
+          <Buttons>
+            <Button CommitState="True">
+              <Calculation><![CDATA["OK"]]></Calculation>
+            </Button>
+            <Button CommitState="False"/>
+            <Button CommitState="False"/>
+          </Buttons>
+        </Step>
+        <Step enable="True" id="103" name="Exit Script"/>
+        <Step enable="True" id="70" name="End If"/>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[JSONGetElement ( $response ; "running" )]]></Calculation>
+          </Value>
+          <Repetition>
+            <Calculation><![CDATA[1]]></Calculation>
+          </Repetition>
+          <Name>$running</Name>
+        </Step>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[$running]]></Calculation>
+          </Value>
+          <Repetition>
+            <Calculation><![CDATA[1]]></Calculation>
+          </Repetition>
+          <Name>$state</Name>
+        </Step>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "repo_path" ; ConvertFromFileMakerPath ( JSONGetElement ( $$AGENTIC.FM ; "path" ) ; 1 ) ; JSONString ]
+)]]></Calculation>
+          </Value>
+          <Repetition>
+            <Calculation><![CDATA[1]]></Calculation>
+          </Repetition>
+          <Name>$payload</Name>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="68" name="If">
+          <Restore state="False"/>
+          <Calculation><![CDATA[$running]]></Calculation>
+        </Step>
+        <Step enable="True" id="87" name="Show Custom Dialog">
+          <Title>
+            <Calculation><![CDATA["Stop webviewer?"]]></Calculation>
+          </Title>
+          <Message>
+            <Calculation><![CDATA["The agentic-fm webviewer is running at:¶¶http://localhost:8080¶¶Stop it?"]]></Calculation>
+          </Message>
+          <Buttons>
+            <Button CommitState="True">
+              <Calculation><![CDATA["Stop"]]></Calculation>
+            </Button>
+            <Button CommitState="False">
+              <Calculation><![CDATA["Cancel"]]></Calculation>
+            </Button>
+            <Button CommitState="False"/>
+          </Buttons>
+        </Step>
+        <Step enable="True" id="68" name="If">
+          <Restore state="False"/>
+          <Calculation><![CDATA[Get ( LastMessageChoice ) = 1]]></Calculation>
+        </Step>
+        <Step enable="True" id="160" name="Insert from URL">
+          <NoInteract state="True"/>
+          <DontEncodeURL state="False"/>
+          <SelectAll state="True"/>
+          <VerifySSLCertificates state="False"/>
+          <CURLOptions>
+            <Calculation><![CDATA["-X POST -H \"Content-Type: application/json\" -d " & Quote ( $payload )]]></Calculation>
+          </CURLOptions>
+          <Calculation><![CDATA[$server & "/webviewer/stop"]]></Calculation>
+          <Text/>
+          <Field>$response</Field>
+        </Step>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[Get ( LastError )]]></Calculation>
+          </Value>
+          <Repetition>
+            <Calculation><![CDATA[1]]></Calculation>
+          </Repetition>
+          <Name>$httpError</Name>
+        </Step>
+        <Step enable="True" id="68" name="If">
+          <Restore state="False"/>
+          <Calculation><![CDATA[$httpError ≠ 0 or not JSONGetElement ( $response ; "success" )]]></Calculation>
+        </Step>
+        <Step enable="True" id="87" name="Show Custom Dialog">
+          <Title>
+            <Calculation><![CDATA["Error"]]></Calculation>
+          </Title>
+          <Message>
+            <Calculation><![CDATA[If ( $httpError ≠ 0 ; "Could not reach the companion server." ; JSONGetElement ( $response ; "error" ) )]]></Calculation>
+          </Message>
+          <Buttons>
+            <Button CommitState="True">
+              <Calculation><![CDATA["OK"]]></Calculation>
+            </Button>
+            <Button CommitState="False"/>
+            <Button CommitState="False"/>
+          </Buttons>
+        </Step>
+        <Step enable="True" id="69" name="Else">
+          <Restore state="False"/>
+        </Step>
+        <Step enable="True" id="87" name="Show Custom Dialog">
+          <Title>
+            <Calculation><![CDATA["Webviewer stopped"]]></Calculation>
+          </Title>
+          <Message>
+            <Calculation><![CDATA["The agentic-fm webviewer has been stopped."]]></Calculation>
+          </Message>
+          <Buttons>
+            <Button CommitState="True">
+              <Calculation><![CDATA["OK"]]></Calculation>
+            </Button>
+            <Button CommitState="False"/>
+            <Button CommitState="False"/>
+          </Buttons>
+        </Step>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[False]]></Calculation>
+          </Value>
+          <Repetition>
+            <Calculation><![CDATA[1]]></Calculation>
+          </Repetition>
+          <Name>$state</Name>
+        </Step>
+        <Step enable="True" id="70" name="End If"/>
+        <Step enable="True" id="70" name="End If"/>
+        <Step enable="True" id="69" name="Else">
+          <Restore state="False"/>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)">
+          <Text>Start the webviewer.</Text>
+        </Step>
+        <Step enable="True" id="160" name="Insert from URL">
+          <NoInteract state="True"/>
+          <DontEncodeURL state="False"/>
+          <SelectAll state="True"/>
+          <VerifySSLCertificates state="False"/>
+          <CURLOptions>
+            <Calculation><![CDATA["-X POST -H \"Content-Type: application/json\" -d " & Quote ( $payload )]]></Calculation>
+          </CURLOptions>
+          <Calculation><![CDATA[$server & "/webviewer/start"]]></Calculation>
+          <Text/>
+          <Field>$response</Field>
+        </Step>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[Get ( LastError )]]></Calculation>
+          </Value>
+          <Repetition>
+            <Calculation><![CDATA[1]]></Calculation>
+          </Repetition>
+          <Name>$httpError</Name>
+        </Step>
+        <Step enable="True" id="68" name="If">
+          <Restore state="False"/>
+          <Calculation><![CDATA[$httpError ≠ 0 or not JSONGetElement ( $response ; "success" )]]></Calculation>
+        </Step>
+        <Step enable="True" id="87" name="Show Custom Dialog">
+          <Title>
+            <Calculation><![CDATA["Error"]]></Calculation>
+          </Title>
+          <Message>
+            <Calculation><![CDATA[If ( $httpError ≠ 0 ; "Could not reach the companion server." ; JSONGetElement ( $response ; "error" ) )]]></Calculation>
+          </Message>
+          <Buttons>
+            <Button CommitState="True">
+              <Calculation><![CDATA["OK"]]></Calculation>
+            </Button>
+            <Button CommitState="False"/>
+            <Button CommitState="False"/>
+          </Buttons>
+        </Step>
+        <Step enable="True" id="69" name="Else">
+          <Restore state="False"/>
+        </Step>
+        <Step enable="True" id="87" name="Show Custom Dialog">
+          <Title>
+            <Calculation><![CDATA["Webviewer started"]]></Calculation>
+          </Title>
+          <Message>
+            <Calculation><![CDATA["The agentic-fm webviewer is now running at:¶¶http://localhost:8080"]]></Calculation>
+          </Message>
+          <Buttons>
+            <Button CommitState="True">
+              <Calculation><![CDATA["OK"]]></Calculation>
+            </Button>
+            <Button CommitState="False"/>
+            <Button CommitState="False"/>
+          </Buttons>
+        </Step>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[True]]></Calculation>
+          </Value>
+          <Repetition>
+            <Calculation><![CDATA[1]]></Calculation>
+          </Repetition>
+          <Name>$state</Name>
+        </Step>
+        <Step enable="True" id="70" name="End If"/>
+        <Step enable="True" id="70" name="End If"/>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="89" name="# (comment)">
+          <Text>Refresh any agentic-fm web viewer.</Text>
+        </Step>
+        <Step enable="True" id="68" name="If">
+          <Restore state="False"/>
+          <Calculation><![CDATA[Position ( LayoutObjectNames ( Get ( FileName ) ; Get ( LayoutName ) ) ; "agentic-fm" ; 1 ; 1 )]]></Calculation>
+        </Step>
+        <Step enable="True" id="68" name="If">
+          <Restore state="False"/>
+          <Calculation><![CDATA[$state = True]]></Calculation>
+        </Step>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[""]]></Calculation>
+          </Value>
+          <Repetition>
+            <Calculation><![CDATA[1]]></Calculation>
+          </Repetition>
+          <Name>$html</Name>
+        </Step>
+        <Step enable="True" id="146" name="Set Web Viewer">
+          <Action value="Reset"/>
+          <ObjectName>
+            <Calculation><![CDATA["agentic-fm"]]></Calculation>
+          </ObjectName>
+        </Step>
+        <Step enable="True" id="69" name="Else">
+          <Restore state="False"/>
+        </Step>
+        <Step enable="True" id="146" name="Set Web Viewer">
+          <Action value="GoToURL"/>
+          <ObjectName>
+            <Calculation><![CDATA["agentic-fm"]]></Calculation>
+          </ObjectName>
+          <URL custom="False">
+            <Calculation><![CDATA[$html]]></Calculation>
+          </URL>
+        </Step>
+        <Step enable="True" id="70" name="End If"/>
+        <Step enable="True" id="70" name="End If"/>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="103" name="Exit Script"/>
+      </Script>
+      <Script includeInMenu="False" SiriShortcutVisible="False" runFullAccess="False" id="5" name="Agentic-fm Menu">
+        <Step enable="True" id="89" name="# (comment)">
+          <Text>PURPOSE: Handle all menu calls from a custom menu and pass through to a web viewer.</Text>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="89" name="# (comment)">
+          <Text>NOTE: This relies on a custom menu set being attached to the layout where the agentic-fm web viewer object is being used.</Text>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[Get ( ScriptParameter )]]></Calculation>
+          </Value>
+          <Name>$action</Name>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="68" name="If">
+          <Restore state="False"/>
+          <Calculation><![CDATA[Left ( $action ; 5 ) = "agfm."]]></Calculation>
+        </Step>
+        <Step enable="True" id="175" name="Perform JavaScript in Web Viewer">
+          <ObjectName>
+            <Calculation><![CDATA["agentic-fm"]]></Calculation>
+          </ObjectName>
+          <FunctionName>
+            <Calculation><![CDATA["triggerAppAction"]]></Calculation>
+          </FunctionName>
+          <Parameters Count="1">
+            <P>
+              <Calculation><![CDATA[$action]]></Calculation>
+            </P>
+          </Parameters>
+        </Step>
+        <Step enable="True" id="125" name="Else If">
+          <Restore state="False"/>
+          <Calculation><![CDATA[$action = "editor.action.clipboardPasteAction"]]></Calculation>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)">
+          <Text>Handle special case of pasting when clipboard has more than just text.</Text>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)">
+          <Text>WebKit paste fails when rich/binary formats (XMSS, RTF, scrap styles) are on the pasteboard.</Text>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)">
+          <Text>Known issue with MBS: If FileMaker objects are copied to the clipboard they won't paste unless switching out of FileMaker and coming back.</Text>
+        </Step>
+        <Step enable="True" id="48" name="Paste">
+          <NoStyle state="True"/>
+          <SelectAll state="True"/>
+          <LinkAvail state="False"/>
+          <Field table="Table" id="13" name="CLIPBOARD"/>
+        </Step>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[Table::CLIPBOARD]]></Calculation>
+          </Value>
+          <Repetition>
+            <Calculation><![CDATA[1]]></Calculation>
+          </Repetition>
+          <Name>$text</Name>
+        </Step>
+        <Step enable="True" id="175" name="Perform JavaScript in Web Viewer">
+          <ObjectName>
+            <Calculation><![CDATA["agentic-fm"]]></Calculation>
+          </ObjectName>
+          <FunctionName>
+            <Calculation><![CDATA["insertAtEditorCursor"]]></Calculation>
+          </FunctionName>
+          <Parameters Count="1">
+            <P>
+              <Calculation><![CDATA[$text]]></Calculation>
+            </P>
+          </Parameters>
+        </Step>
+        <Step enable="True" id="103" name="Exit Script"/>
+        <Step enable="True" id="69" name="Else">
+          <Restore state="False"/>
+        </Step>
+        <Step enable="True" id="175" name="Perform JavaScript in Web Viewer">
+          <ObjectName>
+            <Calculation><![CDATA["agentic-fm"]]></Calculation>
+          </ObjectName>
+          <FunctionName>
+            <Calculation><![CDATA["triggerEditorAction"]]></Calculation>
+          </FunctionName>
+          <Parameters Count="1">
+            <P>
+              <Calculation><![CDATA[$action]]></Calculation>
+            </P>
+          </Parameters>
+        </Step>
+        <Step enable="True" id="70" name="End If"/>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="103" name="Exit Script"/>
+        <Step enable="True" id="89" name="# (comment)"/>
+      </Script>
+      <Script includeInMenu="False" SiriShortcutVisible="False" runFullAccess="False" id="18" name="Agentic-fm Paste">
+        <Step enable="True" id="89" name="# (comment)">
+          <Text>PURPOSE: Open a script tab in Script Workspace. Used by Tier 2 deployment via companion /trigger.</Text>
+        </Step>
+        <Step enable="False" id="61" name="Insert Text">
+          <SelectAll state="False"/>
+          <Text>CALLED BY: companion server /trigger endpoint via AppleScript&#xD;  The companion sets the job via POST /pending before firing do script.&#xD;  This script GETs /pending to retrieve: target (script name).&#xD;&#xD;PARAMETERS (from /pending JSON):&#xD;  target &#x2014; name of the script to open in Script Workspace&#xD;&#xD;RETURNS: JSON { success, script } or { success, error }&#xD;&#xD;REQUIRES: MBS Plugin with ScriptWorkspace functions&#xD;&#xD;NOTE: This script only OPENS the target script tab. The actual paste&#xD;  (AXPress tab focus + Cmd+A + Delete + Cmd+V + Cmd+S) is handled by&#xD;  deploy.py via a second raw_applescript call through the companion.&#xD;  AXPress must run from outside FM &#x2014; Perform AppleScript within FM&#xD;  causes Script Workspace to lose focus on the step editor.</Text>
+          <Field>$README</Field>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="89" name="# (comment)">
+          <Text>Fetch the pending job from the companion server</Text>
+        </Step>
+        <Step enable="True" id="160" name="Insert from URL">
+          <NoInteract state="True"/>
+          <DontEncodeURL state="False"/>
+          <SelectAll state="False"/>
+          <VerifySSLCertificates state="False"/>
+          <Calculation><![CDATA["http://localhost:8765/pending"]]></Calculation>
+          <Text/>
+          <Field>$pendingJSON</Field>
+        </Step>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[JSONGetElement ( $pendingJSON ; "target" )]]></Calculation>
+          </Value>
+          <Name>$target</Name>
+        </Step>
+        <Step enable="True" id="68" name="If">
+          <Restore state="False"/>
+          <Calculation><![CDATA[IsEmpty ( $target )]]></Calculation>
+        </Step>
+        <Step enable="True" id="103" name="Exit Script">
+          <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "success" ; False ; JSONBoolean ] ;
+	[ "error" ; "No pending job — companion /pending returned empty" ; JSONString ]
+)]]></Calculation>
+        </Step>
+        <Step enable="True" id="70" name="End If"/>
+        <Step enable="True" id="89" name="# (comment)">
+          <Text>Bring FM to front before opening Script Workspace</Text>
+        </Step>
+        <Step enable="True" id="67" name="Perform AppleScript">
+          <ContentType value="Text"/>
+          <Text>tell me to activate</Text>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="88" name="Open Script Workspace"/>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[MBS ( "ScriptWorkspace.OpenScript" ; $target )]]></Calculation>
+          </Value>
+          <Name>$openResult</Name>
+        </Step>
+        <Step enable="True" id="68" name="If">
+          <Restore state="False"/>
+          <Calculation><![CDATA[Left ( $openResult ; 5 ) ≠ "OK"]]></Calculation>
+        </Step>
+        <Step enable="True" id="103" name="Exit Script">
+          <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "success" ; False ; JSONBoolean ] ;
+	[ "error" ; "ScriptWorkspace.OpenScript failed: " & $openResult ; JSONString ]
+)]]></Calculation>
+        </Step>
+        <Step enable="True" id="70" name="End If"/>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="103" name="Exit Script">
+          <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "success" ; True ; JSONBoolean ] ;
+	[ "script" ; $target ; JSONString ]
+)]]></Calculation>
+        </Step>
+      </Script>
+      <Script includeInMenu="False" SiriShortcutVisible="False" runFullAccess="False" id="10" name="Agentic-fm Debug">
+        <Step enable="True" id="89" name="# (comment)">
+          <Text>PURPOSE: Write runtime debug state to agent/debug/output.json for agent inspection.</Text>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="89" name="# (comment)">
+          <Text>Called by other scripts via Perform Script with a JSON parameter.</Text>
+        </Step>
+        <Step enable="False" id="61" name="Insert Text">
+          <SelectAll state="False"/>
+          <Text>lastError and lastErrorLocation are captured as the very first step so they&#xD;reflect the caller's error state &#x2014; any successful Set Variable resets Get(LastError) to 0.&#xD;&#xD;PARAMETER FORMAT:&#xD;  JSONSetElement ( "{}" ;&#xD;    [ "label" ; "description of this debug point" ; JSONString ] ;&#xD;    [ "vars"  ; JSONSetElement ( "{}" ;&#xD;        [ "myVar" ; $myVar ; JSONString ]&#xD;      ) ; JSONRaw ]&#xD;  )&#xD;&#xD;To capture current line number (no real error), force a harmless error&#xD;immediately before Perform Script in the calling script:&#xD;  Set Error Capture [ On ]&#xD;  Set Field []&#xD;  Perform Script [ "Agentic-fm Debug" ; Parameter: ... ]&#xD;  Set Error Capture [ Off ]</Text>
+          <Field>$README</Field>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="89" name="# (comment)">
+          <Text>Capture caller's error state before any other step can reset Get(LastError) to 0</Text>
+        </Step>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "lastError" ; Get ( LastError ) ; JSONNumber ] ;
+	[ "lastErrorLocation" ; Get ( LastErrorLocation ) ; JSONString ]
+)]]></Calculation>
+          </Value>
+          <Name>$errorContext</Name>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[Get ( ScriptParameter )]]></Calculation>
+          </Value>
+          <Name>$param</Name>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="141" name="Set Variable">
+          <Value>
+            <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "label" ; JSONGetElement ( $param ; "label" ) ; JSONString ] ;
+	[ "vars" ; JSONGetElement ( $param ; "vars" ) ; JSONRaw ] ;
+	[ "timestamp" ; Get ( CurrentTimestamp ) ; JSONString ] ;
+	[ "lastError" ; JSONGetElement ( $errorContext ; "lastError" ) ; JSONNumber ] ;
+	[ "lastErrorLocation" ; JSONGetElement ( $errorContext ; "lastErrorLocation" ) ; JSONString ]
+)]]></Calculation>
+          </Value>
+          <Name>$payload</Name>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="160" name="Insert from URL">
+          <NoInteract state="True"/>
+          <DontEncodeURL state="False"/>
+          <SelectAll state="True"/>
+          <VerifySSLCertificates state="False"/>
+          <CURLOptions>
+            <Calculation><![CDATA["-X POST -H \"Content-Type: application/json\" -d " & Quote ( $payload )]]></Calculation>
+          </CURLOptions>
+          <Calculation><![CDATA["http://127.0.0.1:8765/debug"]]></Calculation>
+          <Text/>
+          <Field>$response</Field>
+        </Step>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="68" name="If">
+          <Restore state="False"/>
+          <Calculation><![CDATA[Get ( LastError ) ≠ 0]]></Calculation>
+        </Step>
+        <Step enable="True" id="87" name="Show Custom Dialog">
+          <Title>
+            <Calculation><![CDATA["Agentic-fm Debug"]]></Calculation>
+          </Title>
+          <Message>
+            <Calculation><![CDATA["Companion server not running. Start it with:¶¶python3 agent/scripts/companion_server.py"]]></Calculation>
+          </Message>
+          <Buttons>
+            <Button CommitState="False">
+              <Calculation><![CDATA["OK"]]></Calculation>
+            </Button>
+            <Button CommitState="False"/>
+            <Button CommitState="False"/>
+          </Buttons>
+        </Step>
+        <Step enable="True" id="70" name="End If"/>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="103" name="Exit Script"/>
+        <Step enable="True" id="89" name="# (comment)"/>
+        <Step enable="True" id="89" name="# (comment)">
+          <Text>Example of how to call Agentic-fm Debug</Text>
+        </Step>
+        <Step enable="False" id="1" name="Perform Script">
+          <Calculation><![CDATA[JSONSetElement ( "{}" ;
+	[ "label" ; "after Insert from URL" ; JSONString ] ;
+	[ "vars"  ; JSONSetElement ( "{}" ;
+		[ "exitCode"  ; $exitCode  ; JSONString ] ;
+		[ "httpError" ; $httpError ; JSONString ] ;
+		[ "response"  ; $response  ; JSONString ]
+	) ; JSONRaw ]
+)]]></Calculation>
+          <Script id="10" name="Agentic-fm Debug"/>
+        </Step>
+      </Script>
+    </Group>
+    <Group groupCollapsed="False" includeInMenu="False" id="19" name="Tests"/>
+  </Group>
+</fmxmlsnippet>
